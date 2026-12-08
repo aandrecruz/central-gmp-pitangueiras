@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1324">
+  <meta name="description" content="Central online de leitura de placas da Guarda Municipal de Pitangueiras">
+  <title>Central GMP · Câmera de Placa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <form id="login-form" class="login-card">
+      <img class="login-crest" src="brasao.jpg" alt="Brasão da Guarda Municipal de Pitangueiras">
+      <p class="eyebrow">GUARDA MUNICIPAL · PITANGUEIRAS</p>
+      <h1>Central de Câmera de Placa</h1>
+      <p class="muted">Acesso seguro ao monitoramento e ao histórico de leituras.</p>
+      <label>E-mail<input id="login-email" type="email" autocomplete="username" required placeholder="seu e-mail"></label>
+      <label>Senha<input id="login-password" type="password" autocomplete="current-password" required placeholder="sua senha"></label>
+      <button class="primary" type="submit">Entrar</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand"><img class="brand-crest" src="brasao.jpg" alt="Brasão da Guarda Municipal de Pitangueiras"><div><strong>Central GMP</strong><span>Pitangueiras · PR</span></div></div>
+      <div class="connection"><span class="status-dot"></span><span>Supabase online</span></div>
+      <nav id="navigation" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Visão geral</button>
+        <button class="nav-item" data-view="events"><span>⌁</span> Leituras</button>
+        <button class="nav-item" data-view="captures"><span>▣</span> Capturas</button>
+        <button class="nav-item" data-view="plates"><span>▤</span> Placas</button>
+        <button class="nav-item" data-view="alerts"><span>!</span> Alertas</button>
+        <button class="nav-item" data-view="cameras"><span>◉</span> Câmeras</button>
+        <button class="nav-item admin-only" data-view="users"><span>♙</span> Usuários</button>
+      </nav>
+      <div class="sidebar-footer"><span id="current-user">—</span><button id="logout-button" class="ghost">Sair</button></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><p class="eyebrow" id="view-kicker">MONITORAMENTO ONLINE</p><h2 id="view-title">Visão geral</h2></div><div class="top-actions"><span id="role-badge" class="badge">—</span><button id="refresh-button" class="icon-button" title="Atualizar dados">↻</button></div></header>
+      <div id="live-alert" class="live-alert" hidden></div>
+      <div id="toast" class="toast" hidden></div>
+
+      <section id="view-dashboard" class="view">
+        <div class="notice"><strong>Leituras conectadas pela nuvem.</strong><span>As fotos e placas chegam pelo Gmail/Edge Function e ficam no Supabase. Para vídeo no navegador, cadastre RTSP/ONVIF e informe o endereço HLS/WebRTC fornecido pelo gateway dentro da rede.</span></div>
+        <div class="panel live-panel"><div class="panel-heading"><div><p class="eyebrow">MONITORAMENTO</p><h3>Câmeras ao vivo</h3></div><span class="muted">HLS/WebRTC</span></div><div id="live-cameras" class="live-camera-grid"></div></div>
+        <div id="stats" class="stats-grid"></div>
+        <div class="content-grid"><article class="panel panel-wide"><div class="panel-heading"><div><p class="eyebrow">ATIVIDADE</p><h3>Últimas leituras</h3></div><button class="text-button" data-go="events">Ver histórico →</button></div><div id="recent-events" class="event-list"></div></article><article class="panel"><div class="panel-heading"><div><p class="eyebrow">ATENÇÃO</p><h3>Placas em alerta</h3></div><button class="text-button" data-go="alerts">Ver todas →</button></div><div id="dashboard-alerts" class="compact-list"></div></article></div>
+      </section>
+
+      <section id="view-events" class="view" hidden><div class="section-heading"><div><p class="eyebrow">CONSULTA</p><h3>Histórico de passagens</h3></div></div><div class="filter-bar"><input id="event-search" placeholder="Buscar placa, câmera ou observação"><input id="event-from" type="date" aria-label="Data inicial"><input id="event-to" type="date" aria-label="Data final"><button id="event-clear" class="secondary">Limpar</button></div><div id="events-list" class="event-list panel"></div></section>
+
+      <section id="view-captures" class="view" hidden><div class="section-heading"><div><p class="eyebrow">ARQUIVO DIGITAL</p><h3>Galeria de capturas</h3></div></div><div class="filter-bar"><input id="capture-search" placeholder="Filtrar por placa"><input id="capture-from" type="date" aria-label="Data inicial"><input id="capture-to" type="date" aria-label="Data final"><button id="capture-clear" class="secondary">Limpar</button></div><div id="captures-grid" class="capture-grid"></div></section>
+
+      <section id="view-plates" class="view" hidden><div class="section-heading"><div><p class="eyebrow">CADASTRO</p><h3>Placas reconhecidas</h3></div><button id="new-plate" class="primary small">Nova placa</button></div><div id="plate-editor" class="panel editor" hidden><h3>Cadastro de placa</h3><form id="plate-form"><input id="plate-value" maxlength="8" placeholder="ABC1D23" required><input id="plate-info" placeholder="Nome, veículo ou observação"><label class="check"><input id="plate-alert" type="checkbox"> Colocar em alerta</label><input id="plate-why" placeholder="Motivo do alerta"><div class="form-actions"><button type="button" id="cancel-plate" class="secondary">Cancelar</button><button class="primary" type="submit">Salvar</button></div></form></div><div class="filter-bar"><input id="plate-search" placeholder="Buscar placa ou nome"></div><div id="plates-list" class="table-card panel"></div></section>
+
+      <section id="view-alerts" class="view" hidden><div class="section-heading"><div><p class="eyebrow">ATENÇÃO OPERACIONAL</p><h3>Placas em alerta</h3></div><button id="new-alert" class="primary small admin-only">Novo alerta</button></div><div id="alerts-list" class="alert-list"></div><div class="panel"><div class="panel-heading"><div><p class="eyebrow">REGISTROS</p><h3>Disparos recentes</h3></div></div><div id="alert-hits" class="event-list"></div></div></section>
+
+      <section id="view-cameras" class="view" hidden><div class="section-heading"><div><p class="eyebrow">FONTES DE LEITURA</p><h3>Câmeras cadastradas</h3></div><button id="new-camera" class="primary small admin-only">Cadastrar câmera</button></div><div class="notice warning"><strong>RTSP/ONVIF precisa de um gateway na rede.</strong><span>O navegador não abre RTSP diretamente. O gateway interno recebe RTSP/ONVIF, converte para HLS ou WebRTC e publica somente o endereço de vídeo no navegador. A senha da câmera não é salva nesta tela.</span></div><div id="cameras-list" class="camera-grid"></div><div id="camera-editor" class="panel editor" hidden><h3>Configurar câmera</h3><p class="muted camera-step"><b>1.</b> Informe RTSP/ONVIF. <b>2.</b> Configure o gateway dentro da rede. <b>3.</b> Cole abaixo a URL HLS/WebRTC e clique em testar.</p><form id="camera-form"><input id="camera-id" maxlength="40" pattern="[A-Za-z0-9_-]+" placeholder="ID interno (ex.: portao)" required><input id="camera-name" placeholder="Nome da câmera" required><label>Tipo de conexão<select id="camera-type"><option value="email">Somente leituras por e-mail</option><option value="rtsp">RTSP</option><option value="onvif">ONVIF</option></select></label><input id="camera-rtsp" placeholder="URL RTSP (ex.: rtsp://IP:554/caminho)"><div class="g2"><input id="camera-onvif-host" placeholder="IP/host ONVIF"><input id="camera-onvif-port" type="number" placeholder="Porta ONVIF (80)"></div><input id="camera-onvif-user" placeholder="Usuário ONVIF (a senha fica no gateway)"><label>Endereço do vídeo no navegador<input id="camera-stream-url" type="url" placeholder="https://gateway.local/cameras/portao/index.m3u8"></label><label>Protocolo<select id="camera-stream-protocol"><option value="hls">HLS (.m3u8)</option><option value="webrtc">WebRTC</option></select></label><p class="muted">Para HLS, use uma URL HTTPS terminando em .m3u8. Para WebRTC, o gateway precisa entregar uma página/player compatível. O GitHub Pages não converte RTSP sozinho.</p><p id="camera-test-result" class="camera-test-result" aria-live="polite"></p><div class="form-actions"><button type="button" id="cancel-camera" class="secondary">Cancelar</button><button type="button" id="test-camera" class="secondary">Testar vídeo</button><button class="primary" type="submit">Salvar</button></div></form></div></section>
+
+      <section id="view-users" class="view" hidden><div class="section-heading"><div><p class="eyebrow">CONTROLE DE ACESSO</p><h3>Usuários autorizados</h3></div></div><div class="notice"><strong>Proteção administrativa.</strong><span>Esta tela consulta os perfis em public.staff. A criação de contas Auth deve ser feita no painel Supabase ou em uma Edge Function segura; a chave service role nunca vai para o navegador.</span></div><div id="users-list" class="table-card panel"></div></section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
